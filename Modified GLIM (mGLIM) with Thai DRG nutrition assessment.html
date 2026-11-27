@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Modified GLIM (mGLIM) with Thai DRG nutrition assessment</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+:root{--gold:#d4af37;--bg:#f7f9f6;--card:#ffffff;--ink:#12301f;--mute:#5d6f64;--line:#e3e8df;--acc:#0b5d3b;--accbg:#f6efd2;--ok:#0b5d3b;--w1:#8a6d0b;--w2:#b45309;--w3:#b91c1c;--w1b:#fbf3d0;--w2b:#fde6d3;--w3b:#fbdede;--okb:#e1f0e8;--input:#fbfcfa;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:1.45rem;margin:0 0 4px;font-weight:700;color:var(--acc);display:inline-block;border-bottom:3px solid var(--gold);padding-bottom:2px}
+.sub{color:var(--mute);opacity:.65;font-size:.8rem;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{font-size:1.05rem;margin:0 0 12px;font-weight:600;color:var(--acc)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:520px){.row,.row3{grid-template-columns:1fr}}
+label.f{display:block;font-size:.85rem;color:var(--mute);margin-bottom:10px}
+label.f b{color:var(--w3)}
+input[type=number],input[type=date],select{width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--input);color:var(--ink);font:inherit}
+input:focus-visible,button:focus-visible,.chip:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.seg button{border:0;background:var(--input);color:var(--mute);padding:8px 18px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--acc);color:#fff;font-weight:600}
+.seg.sm button{padding:6px 12px;font-size:.85rem}
+.mm{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+.mi{display:block;margin-bottom:0}
+.mr{display:flex;align-items:center;gap:6px;margin-top:4px}
+.mi input{width:92px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--input);color:var(--ink);font:inherit}
+.dur{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--gold);background:var(--accbg);color:var(--ink);border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;margin-bottom:12px}
+.dur strong{font-size:1.25rem}.dur small{color:var(--mute);margin-left:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0}
+.chip span{display:block;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--input);cursor:pointer;font-size:.9rem}
+.chip input:checked+span{background:var(--acc);border-color:var(--gold);box-shadow:0 0 0 2px var(--gold);color:#fff;font-weight:600}
+.chips.lock .chip span{cursor:not-allowed;opacity:.55}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:var(--input);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat small{color:var(--mute);display:block}.stat strong{font-size:1.4rem}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:.95rem}
+.ck input{margin-top:5px;accent-color:var(--acc);width:18px;height:18px}
+.pair{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.pair .ab{display:flex;gap:6px;align-items:center;font-size:.85rem;color:var(--mute);padding-bottom:10px}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.82rem;font-weight:600;margin-left:6px}
+.t0{background:var(--okb);color:var(--ok)}.t1{background:var(--w1b);color:var(--w1)}.t2{background:var(--w2b);color:var(--w2)}.t3{background:var(--w3b);color:var(--w3)}
+.res{border-left:5px solid var(--line);border-radius:10px;background:var(--input);padding:12px 14px;margin-bottom:10px}
+.res.s0{border-color:var(--ok)}.res.s1{border-color:var(--w1)}.res.s2{border-color:var(--w2)}.res.s3{border-color:var(--w3)}
+.res h3{margin:0;font-size:1rem}.res .big{font-size:1.15rem;font-weight:700;margin:2px 0}
+.res ul{margin:6px 0 0;padding-left:18px;color:var(--mute);font-size:.88rem}
+.icd{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.icd div{background:var(--input);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.icd small{color:var(--mute);display:block}.icd strong{font-size:1.15rem}
+.hint{color:var(--mute);font-size:.82rem;margin:6px 0 0}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:99px;background:var(--line);margin:16px 0 8px;padding:0;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:var(--acc);border:4px solid var(--gold);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--acc);border:4px solid var(--gold)}
+.val{float:right;color:var(--ink);font-weight:700;font-size:1.7rem;line-height:1}
+.refh{margin:26px 0 4px;font-weight:600;color:var(--acc);font-size:.9rem}
+.refs{color:var(--mute);font-size:.8rem;margin:0;padding-left:20px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Modified GLIM (mGLIM) with Thai DRG nutrition assessment</h1>
+<p class="sub">กลุ่มงานโภชนศาสตร์ โรงพยาบาลปทุมธานี</p>
+<div class="grid">
+<div>
+ <div class="card"><h2>ข้อมูลทั่วไป</h2>
+  <div class="row">
+   <label class="f">อายุ (ปี) <b>*</b><span class="val" id="agev">–</span><input id="age" type="range" min="18" max="100" step="1" value="50"></label>
+   <label class="f">ส่วนสูง (ซม.) <b>*</b><span class="val" id="htv">–</span><input id="ht" type="range" min="120" max="220" step="1" value="165"></label>
+   <div class="seg sm" role="group" aria-label="เพศ" style="margin:0 0 10px;align-self:end;justify-self:start"><button id="sm" type="button">ชาย</button><button id="sf" type="button">หญิง</button></div>
+   <div class="seg sm" role="group" aria-label="เชื้อชาติ" style="margin:0 0 10px;align-self:end;justify-self:start"><button id="asian" class="on" type="button">เอเชีย</button><button id="west" type="button">ตะวันตก</button></div>
+  </div>
+ </div>
+ <div class="card"><h2>น้ำหนักและช่วงเวลา</h2>
+  <div class="row">
+   <label class="f">น้ำหนักเดิม UBW (กก.)<input id="ubw" type="number" min="0" step="0.1"></label>
+   <label class="f">วันที่ชั่ง UBW<input id="ubwd" type="date"></label>
+   <label class="f">น้ำหนักปัจจุบัน ABW (กก.)<input id="abw" type="number" min="0" step="0.1"></label>
+   <label class="f">วันที่ชั่ง ABW<input id="abwd" type="date"></label>
+  </div>
+  <button class="dur" id="dur" type="button" title="คลิกเพื่อเปลี่ยนหน่วย"><span>ช่วงเวลา (คำนวณจากวันที่)</span><strong id="durv">–</strong><small>คลิกเพื่อเปลี่ยนหน่วย</small></button>
+  <div style="font-size:.85rem;color:var(--mute);margin-bottom:6px">เลือกช่วงเวลาเอง <span id="lockn"></span></div>
+  <div class="chips" id="chips"></div>
+  <p class="hint">เมื่อระบุวันที่ครบ ระบบจะกำหนดช่วงเวลาโดยอัตโนมัติ</p>
+  <label class="ck"><input type="checkbox" id="edm"> ภาวะบวม / น้ำในช่องท้อง / ได้รับยาขับปัสสาวะ</label>
+  <label class="ck"><input type="checkbox" id="itl"> น้ำหนักลดโดยตั้งใจ</label>
+ </div>
+ <div class="card"><h2>Phenotypic</h2>
+  <div class="mini"><div class="stat"><small>BMI (กก./ม²)</small><strong id="bmi">–</strong></div><div class="stat"><small>% น้ำหนักเปลี่ยนแปลง</small><strong id="wl">–</strong></div></div>
+ </div>
+ <div class="card"><h2>Muscle mass</h2>
+  <div class="mm"><label class="mi f">BIA — ASMI (กก./ตร.ม.)<span class="mr"><input id="bia" type="number" step="0.1"><span id="biat"></span></span></label>
+  <label class="mi f">DXA — ASMI (กก./ตร.ม.)<span class="mr"><input id="dxa" type="number" step="0.1"><span id="dxat"></span></span></label>
+  <label class="mi f">Hand grip strength (กก.)<span class="mr"><input id="hg" type="number" step="0.1"><span id="hgt"></span></span></label></div>
+  
+ </div>
+ <div class="card"><h2>Intake</h2>
+  <label class="ck"><input type="checkbox" class="e1"> กินได้น้อยลง &lt; 50% มากกว่า 1 สัปดาห์</label>
+  <label class="ck"><input type="checkbox" class="e1"> กินได้น้อยลงมากกว่า 2 สัปดาห์</label>
+  <label class="ck"><input type="checkbox" class="e1"> กลืนลำบาก คลื่นไส้ อาเจียน ท้องเสีย ท้องผูก หรือปวดท้อง ที่ส่งผลต่อการกิน</label>
+  
+ </div>
+ <div class="card"><h2>Inflammation</h2>
+  <label class="ck"><input type="checkbox" id="inj"> Injury/Infection with chronic, relapsing or acute severe inflammation</label>
+  <div class="row" style="margin-top:8px">
+   <label class="f">hs-CRP (mg/L) <span id="hst"></span><input id="hs" type="number" min="0" step="0.01"></label>
+   <label class="f">CRP (mg/L) <span id="crt"></span><input id="crp" type="number" min="0" step="0.1"></label>
+  </div>
+  
+ </div>
+</div>
+<div style="position:sticky;top:env(safe-area-inset-top,0px)" id="out"></div>
+</div>
+<p class="refh">เอกสารอ้างอิง</p>
+<ol class="refs">
+<li>Cederholm T, Jensen GL, Correia MITD, Gonzalez MC, Fukushima R, Higashiguchi T, et al. GLIM criteria for the diagnosis of malnutrition – a consensus report from the global clinical nutrition community. Clin Nutr. 2019;38(1):1–9.</li>
+<li>พิศประเสริฐ ว. การวินิจฉัยภาวะทุพโภชนาการโดย Global Leadership Initiative on Malnutrition (GLIM). Thai JPEN [อินเทอร์เน็ต]. 24 มิถุนายน 2020 [อ้างถึง 27 พฤศจิกายน 2026];28(1):2–9. Available at: <a href="https://he02.tci-thaijo.org/index.php/ThaiJPEN/article/view/242691" target="_blank" rel="noopener" style="color:var(--acc)">https://he02.tci-thaijo.org/index.php/ThaiJPEN/article/view/242691</a></li>
+<li>Barazzoni R, Jensen GL, Correia MITD, Gonzalez MC, Higashiguchi T, Shi HP, et al. Guidance for assessment of the muscle mass phenotypic criterion for the GLIM diagnosis of malnutrition. Clin Nutr. 2022;41(6):1425–33.</li>
+<li>Chen LK, Woo J, Assantachai P, Auyeung TW, Chou MY, Iijima K, et al. Asian Working Group for Sarcopenia: 2019 consensus update on sarcopenia diagnosis and treatment. J Am Med Dir Assoc. 2020;21(3):300–7.</li>
+<li>Chen LK, Hsiao FY, Akishita M, et al. A focus shift from sarcopenia to muscle health in the Asian Working Group for Sarcopenia 2025 consensus update. Nat Aging. 2025;5(11):2164–75.</li>
+<li>Thai Casemix Centre. Thai DRG version 6.3.4. Nonthaburi: Ministry of Public Health.</li>
+<li>World Health Organization. ICD-10 and ICD-11 for mortality and morbidity statistics. Geneva: WHO.</li>
+</ol></div>
+<script>
+var $=function(i){return document.getElementById(i)};
+var P=[["w1","1 สัปดาห์"],["w23","2–3 สัปดาห์"],["m1","1 เดือน"],["m3","3 เดือน"],["m5","> 5 เดือน"],["m5b","< 6 เดือน"],["m6","≥ 6 เดือน"]];
+var T={w1:[1,2],w23:[2,3],m1:[4,5],m3:[7,8],m5:[8,10],m5b:[8,10],m6:[8,10]};
+var LV=["ปกติ","Mild","Moderate","Severe"],eth="a",unit=0,manual="";
+$("chips").innerHTML=P.map(function(p){return '<label class="chip"><input type="radio" name="per" value="'+p[0]+'"><span>'+p[1]+'</span></label>'}).join("");
+function keyOf(d){return d<=10?"w1":d<=25?"w23":d<=60?"m1":d<=135?"m3":d<=152?"m5b":d<180?"m5":"m6"}
+function num(i){var el=$(i);if(el.type=="range"&&!el.dataset.t)return null;var v=parseFloat(el.value);return isNaN(v)?null:v}
+function lvl(v,lo,hi){return v>hi?3:v>lo?2:v>=lo?1:0}
+function crpT(v,a,b){return v==null?-1:v>b?2:v>a?1:0}
+function tg(l){return '<span class="tag t'+(l<0?0:l+1)+'">'+["ปกติ","ปานกลาง","สูง"][l]+'</span>'}
+function setEth(e){eth=e;$("asian").className=e=="a"?"on":"";$("west").className=e=="w"?"on":"";calc()}
+$("asian").onclick=function(){setEth("a")};$("west").onclick=function(){setEth("w")};
+var sexv="";function setSex(v){sexv=v;$("sm").className=v=="m"?"on":"";$("sf").className=v=="f"?"on":"";calc()}$("sm").onclick=function(){setSex("m")};$("sf").onclick=function(){setSex("f")};
+document.querySelectorAll("input[type=range]").forEach(function(r){r.addEventListener("pointerdown",function(){r.dataset.t=1;calc()});r.addEventListener("keydown",function(){r.dataset.t=1;calc()})});
+$("dur").onclick=function(){unit=(unit+1)%3;calc()};
+document.addEventListener("input",calc);document.addEventListener("change",calc);
+function calc(e){
+ if(e&&e.target&&e.target.type=="range")e.target.dataset.t=1;
+ if(e&&e.target&&e.target.name=="per")manual=e.target.value;
+ var age=num("age"),h=num("ht"),u=num("ubw"),a=num("abw"),d1=$("ubwd").value,d2=$("abwd").value;
+ $("agev").textContent=age==null?"–":age;$("htv").textContent=h==null?"–":h;
+ var days=null;if(d1&&d2){days=Math.round((new Date(d2)-new Date(d1))/864e5)}
+ var auto=days!=null&&days>0;
+ var dv="–";if(auto){dv=unit==0?days+" วัน":unit==1?(days/7).toFixed(1)+" สัปดาห์":(days/30.4).toFixed(1)+" เดือน"}else if(days!=null)dv="วันที่ไม่ถูกต้อง";
+ $("durv").textContent=dv;
+ var key=auto?keyOf(days):manual;
+ $("chips").className="chips"+(auto?" lock":"");
+ $("lockn").textContent=auto?"(คำนวณจากวันที่)":"";
+ document.querySelectorAll("input[name=per]").forEach(function(r){r.disabled=auto;r.checked=(r.value==key)});
+ var bmi=(h&&a)?Math.round(a/Math.pow(h/100,2)*100)/100:null;
+ var pc=(u&&a!=null)?Math.round((u-a)/u*1000)/10:null;
+ $("bmi").textContent=bmi==null?"–":bmi.toFixed(2);
+ $("wl").textContent=pc==null?"–":(pc>0?"ลด ":pc<0?"เพิ่ม ":"")+Math.abs(pc).toFixed(1)+"%";
+ var hs=num("hs"),cr=num("crp"),hl=hs==null?-1:hs>3?2:hs>=1?1:0,cl=crpT(cr,5,10);
+ $("hst").innerHTML=hl>=0?tg(hl):"";$("crt").innerHTML=cl>=0?tg(cl):"";
+ var errs=[],wr=[];
+ if(age!=null&&(age<18||age>120))errs.push(age<18?"อายุ <18 ปี: ใช้ประเมินเฉพาะผู้ใหญ่":"อายุไม่ถูกต้อง");
+ if(h!=null&&(h<50||h>250))errs.push("ส่วนสูงต้องอยู่ในช่วง 50–250 ซม.");
+ if(a!=null&&(a<10||a>400))errs.push("น้ำหนักปัจจุบันต้องอยู่ในช่วง 10–400 กก.");
+ if(u!=null&&(u<10||u>400))errs.push("UBW ต้องอยู่ในช่วง 10–400 กก.");
+ if(days!=null&&days<=0)errs.push("วันที่ชั่ง ABW ต้องหลังวันที่ชั่ง UBW");
+ var tod=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ if((d1&&d1>tod)||(d2&&d2>tod))errs.push("วันที่ชั่งอยู่ในอนาคต");
+ var sx=sexv,bi=num("bia"),dx=num("dxa"),hg=num("hg");
+ var C65={m:{bia:7.0,dxa:7.0,hg:28},f:{bia:5.7,dxa:5.4,hg:18}},C50={m:{bia:7.5,dxa:7.2,hg:34},f:{bia:5.7,dxa:5.5,hg:20}},cc=age==null?null:age>=65?(C65[sx]||null):age>=50?(C50[sx]||null):null;
+ function ab(v,k){return v==null||!cc?-1:v<cc[k]?1:0}
+ function mt(l){return l<0?"":'<span class="tag t'+(l?3:0)+'">'+(l?"ต่ำ":"ปกติ")+'</span>'}
+ var bl=ab(bi,"bia"),dl=ab(dx,"dxa"),hl2=ab(hg,"hg");
+ $("bia").placeholder=cc?"≥ "+cc.bia.toFixed(1):"";$("dxa").placeholder=cc?"≥ "+cc.dxa.toFixed(1):"";$("hg").placeholder=cc?"≥ "+cc.hg:"";
+ $("biat").innerHTML=mt(bl);$("dxat").innerHTML=mt(dl);$("hgt").innerHTML=mt(hl2);
+ if((bi!=null&&(bi<1||bi>20))||(dx!=null&&(dx<1||dx>20)))errs.push("ค่า BIA/DXA (ASMI) ต้องอยู่ในช่วง 1–20 กก./ตร.ม.");
+ if(hg!=null&&(hg<1||hg>100))errs.push("แรงบีบมือต้องอยู่ในช่วง 1–100 กก.");
+ if((hs!=null&&hs<0)||(cr!=null&&cr<0))errs.push("ค่า CRP/hs-CRP ต้องไม่ติดลบ");
+ if((bi!=null||dx!=null||hg!=null)&&age!=null&&age<50)wr.push("เกณฑ์ AWGS 2025 ใช้กับอายุ ≥50 ปี — ไม่แปลผลมวลกล้ามเนื้อ");
+ if((bi!=null||dx!=null||hg!=null)&&!sx)wr.push("โปรดระบุเพศเพื่อแปลผลมวลกล้ามเนื้อ");
+ var itl=$("itl").checked,edm=$("edm").checked;
+ if(edm)wr.push("ภาวะบวม/น้ำคั่ง: น้ำหนักและ BMI อาจคลาดเคลื่อน");
+ if(itl)wr.push("น้ำหนักลดโดยตั้งใจ: ไม่นับในเกณฑ์ GLIM");
+ var ready=age!=null&&h&&a&&!errs.length;
+ if(!ready){$("out").innerHTML=errs.length?'<div class="card"><h2>ตรวจสอบข้อมูล</h2><div class="res s3"><ul style="color:var(--ink)">'+errs.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ul></div></div>':'<div class="card"><div class="empty">กรอกอายุ ส่วนสูง และน้ำหนักปัจจุบัน<br>เพื่อดูผลการประเมิน</div></div>';return}
+ var L=pc!=null&&pc>0?pc:0,old=age>=70,as=eth=="a";
+ var dB=bmi>=17&&bmi<18.5?1:bmi>=16&&bmi<17?2:bmi<16?3:0;
+ var dW=0,wtxt="ไม่มีข้อมูล UBW/ช่วงเวลา";
+ if(pc!=null&&key){var r=T[key];dW=lvl(L,r[0],r[1]);wtxt="ลด "+L.toFixed(1)+"% ใน "+P.filter(function(p){return p[0]==key})[0][1]}
+ var drg=Math.max(dB,dW);
+ var long_=key=="m6",hasT=pc!=null&&key;
+ var m1=long_?10:5,m2=long_?20:10;
+ var wm=hasT&&!itl&&L>m1,ws=hasT&&!itl&&L>m2;
+ var bm=as?(old?20:18.5):(old?22:20),bs=as?(old?17.8:17):(old?20:18.5);
+ var bM=bmi<bm,bS=bmi<bs;
+ var pab=bl==1||dl==1||hl2==1;
+ var e1=document.querySelectorAll(".e1:checked").length>0;
+ var e2=$("inj").checked||(hs!=null&&hs>5)||(cr!=null&&cr>5);
+ var st=false;var eti=e1||e2;
+ var pheno=wm||bM||pab;
+ var gl=0;if(eti&&pheno)gl=2;if(eti&&(ws||bS))gl=3;
+ var gd=[];
+ gd.push("Phenotypic: "+(pheno?[wm?"น้ำหนักลดเกินเกณฑ์":"",bM?"BMI ต่ำ (<"+bm+")":"",pab?"มวลกล้ามเนื้อต่ำ":""].filter(Boolean).join(", "):"ไม่พบ"));
+ gd.push("Etiologic: "+(eti?[e1?"การกินลดลง/ทางเดินอาหาร":"",st?"ขาดแคลนอาหาร":"",e2?"การอักเสบ":""].filter(Boolean).join(", "):"ไม่พบ"));
+ if(!hasT)gd.push("ไม่มีข้อมูล UBW/ช่วงเวลา");
+ var ic10=["-","E44.1","E44.0","E43"],n10=["","Mild protein-calorie malnutrition","Moderate protein-calorie malnutrition","Unspecified severe protein-calorie malnutrition"],cd=e2?0:st?2:e1?1:-1,EN=["Undernutrition in adults related to disease with moderate to severe inflammation","Undernutrition in adults related to disease with non-discernible inflammation","Undernutrition in adults related to starvation"];
+ function i11(l){return l?(cd<0?"5B72.–":"5B72."+cd):"-"}
+ function i11s(l){return l?'<small>'+(cd>=0?EN[cd]:"ระบุสาเหตุ (การกินลดลง/การอักเสบ) เพื่อกำหนดรหัส")+'</small>':''}
+ function sc(l){return"s"+l}
+ $("out").innerHTML=
+ '<div class="card"><h2>ผลการประเมิน</h2>'+(wr.length?'<div class="res s2"><ul style="color:var(--ink)">'+wr.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ul></div>':'')+
+ '<div class="res '+sc(drg)+'"><h3>Thai DRG 6.3.4</h3><div class="big">'+(drg?LV[drg]+" protein-energy malnutrition":"ไม่เข้าเกณฑ์")+'</div><ul><li>จาก BMI: '+(dB?LV[dB]:"ปกติ")+'</li><li>จาก % น้ำหนัก: '+(dW?LV[dW]:"ปกติ")+' ('+wtxt+')</li></ul></div>'+
+ '<div class="res '+sc(gl)+'"><h3>GLIM criteria</h3><div class="big">'+(gl?LV[gl]+" malnutrition":"ไม่เข้าเกณฑ์ GLIM")+'</div><ul>'+gd.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ul></div>'+
+ '<h2 style="margin-top:16px">ICD-10</h2><div class="icd"><div><small>ตาม DRG</small><strong>'+ic10[drg]+'</strong><small>'+n10[drg]+'</small></div><div><small>ตาม GLIM</small><strong>'+ic10[gl]+'</strong><small>'+n10[gl]+'</small></div></div>'+
+ '<h2 style="margin-top:16px">ICD-11</h2><div class="icd"><div><small>ตาม DRG</small><strong>'+i11(drg)+'</strong>'+i11s(drg)+'</div><div><small>ตาม GLIM</small><strong>'+i11(gl)+'</strong>'+i11s(gl)+'</div></div><p class="hint">XS0T Moderate · XS25 Severe</p>'+
+ '<p class="hint">ใช้ประกอบการวินิจฉัย ไม่ทดแทนดุลยพินิจทางคลินิก</p></div>';
+}
+calc();
+</script>
+</body>
+</html>
